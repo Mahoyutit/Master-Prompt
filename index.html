@@ -1,1095 +1,399 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Anatomy of a Claude Prompt — AI Master Prompt Architect</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Newsreader (Serif bergaya Claude) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            serif: ['Newsreader', 'Georgia', 'serif'],
-          }
-        }
-      }
-    }
-  </script>
-
-  <style>
-    body {
-      background-color: #141413;
-      color: #F0EFEA;
-    }
-    ::selection {
-      background-color: rgba(217, 119, 87, 0.3);
-      color: #D97757;
-    }
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #141413;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #2E2E2B;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #454540;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Master Prompt Architect - The Anatomy of a Claude Prompt</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #1c1917; }
+        ::-webkit-scrollbar-thumb { background: #44403c; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #57534e; }
+    </style>
 </head>
-<body class="min-h-screen flex flex-col font-sans antialiased">
+<body class="min-h-screen bg-[#FAF8F5] text-stone-800 pb-16">
 
-  <!-- Header Bar -->
-  <header class="border-b border-stone-800/80 bg-[#181816]/90 backdrop-blur-md sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <!-- Claude-inspired Sparkburst SVG -->
-        <div class="w-10 h-10 rounded-xl bg-[#D97757]/15 border border-[#D97757]/40 flex items-center justify-center shrink-0 shadow-inner">
-          <svg class="w-6 h-6 text-[#D97757]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-            <line x1="12" y1="2" x2="12" y2="22" />
-            <line x1="2" y1="12" x2="22" y2="12" />
-            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
-            <line x1="4.93" y1="19.07" x2="19.07" y2="4.93" />
-            <line x1="12" y1="2" x2="12" y2="22" transform="rotate(25 12 12)" />
-            <line x1="2" y1="12" x2="22" y2="12" transform="rotate(25 12 12)" />
-          </svg>
+    <!-- Top Header -->
+    <header class="border-b border-stone-200 bg-white/90 backdrop-blur-md sticky top-0 z-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-[#D96B43] flex items-center justify-center text-white shadow-sm">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg font-bold tracking-tight text-stone-900">AI Master Prompt Architect</h1>
+                        <span class="text-xs font-semibold px-2 py-0.5 rounded-full bg-[#D96B43]/10 text-[#D96B43] border border-[#D96B43]/20">
+                            6-Layer Anatomy
+                        </span>
+                    </div>
+                    <p class="text-xs text-stone-500">Ubah ide singkat menjadi struktur Master Prompt berstandar tinggi</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg">
+                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span>Server-Side Proxy Aktif (Tanpa Input API Key)</span>
+            </div>
         </div>
-        <div>
-          <h1 class="text-xl sm:text-2xl font-serif tracking-tight text-[#F5F4EF] flex items-center gap-2">
-            The Anatomy of a Claude Prompt
-          </h1>
-          <p class="text-xs text-stone-400">
-            Ubah ide singkat menjadi Master Prompt 6-lapis berstandar profesional
-          </p>
-        </div>
-      </div>
+    </header>
 
-      <!-- Tombol Aksi Kanan Atas -->
-      <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-        <button
-          type="button"
-          onclick="openApiModal()"
-          id="apiKeyBtn"
-          class="px-3 py-2 rounded-lg text-xs font-medium bg-stone-800/90 hover:bg-stone-700 text-stone-200 border border-stone-700 flex items-center gap-1.5 transition cursor-pointer"
-          title="Atur Gemini API Key untuk website publik"
-        >
-          <svg class="w-3.5 h-3.5 text-[#D97757]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
-          <span id="apiKeyStatusText">Atur API Key</span>
-        </button>
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+        <!-- Input Generator Card -->
+        <section class="bg-white rounded-2xl border border-stone-200/90 shadow-sm p-6 mb-8">
+            <div class="max-w-4xl mx-auto">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <label for="userInput" class="text-sm font-bold text-stone-800 flex items-center gap-2">
+                        <i data-lucide="wand-2" class="w-4 h-4 text-[#D96B43]"></i>
+                        Apa tugas atau masalah yang ingin Anda selesaikan dengan AI?
+                    </label>
+                    <span class="text-xs text-stone-400">Tulis 1-2 kalimat singkat, AI akan menyusun 6 lapis anatominya</span>
+                </div>
 
-        <button
-          type="button"
-          onclick="resetToDefault()"
-          class="px-3 py-2 rounded-lg text-xs font-medium bg-stone-800/80 hover:bg-stone-700/80 text-stone-300 border border-stone-700/60 flex items-center gap-1.5 transition cursor-pointer"
-          title="Kembalikan ke contoh gambar asli"
-        >
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-          <span>Contoh Asli</span>
-        </button>
+                <div class="relative">
+                    <textarea id="userInput" rows="3" placeholder="Contoh: Buatkan strategi peluncuran aplikasi pengatur keuangan untuk Gen-Z dengan budget marketing terbatas..." class="w-full rounded-xl border border-stone-300 bg-[#FAF8F5]/60 px-4 py-3 text-stone-900 placeholder-stone-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#D96B43] focus:border-transparent transition text-sm leading-relaxed"></textarea>
+                </div>
 
-        <button
-          type="button"
-          onclick="copyFullPrompt('header')"
-          id="headerCopyBtn"
-          class="px-4 py-2 rounded-lg text-xs font-semibold bg-[#D97757] hover:bg-[#c56647] text-white shadow-lg shadow-[#D97757]/20 flex items-center gap-1.5 transition cursor-pointer"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-          <span>Salin Master Prompt</span>
-        </button>
-      </div>
-    </div>
-  </header>
+                <!-- Preset Examples & Controls -->
+                <div class="mt-4 flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2 border-t border-stone-100">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="text-xs font-medium text-stone-400 mr-1">Coba Contoh Cepat:</span>
+                        <button onclick="usePreset(0)" class="text-xs px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-[#D96B43]/10 hover:text-[#D96B43] text-stone-600 font-medium transition">📊 Strategi Q2</button>
+                        <button onclick="usePreset(1)" class="text-xs px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-[#D96B43]/10 hover:text-[#D96B43] text-stone-600 font-medium transition">🚀 Copywriting SaaS</button>
+                        <button onclick="usePreset(2)" class="text-xs px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-[#D96B43]/10 hover:text-[#D96B43] text-stone-600 font-medium transition">💻 Refactor Kode</button>
+                        <button onclick="usePreset(3)" class="text-xs px-2.5 py-1.5 rounded-lg bg-stone-100 hover:bg-[#D96B43]/10 hover:text-[#D96B43] text-stone-600 font-medium transition">📈 Analisis Kompetitor</button>
+                    </div>
 
-  <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1 w-full">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <select id="languageSelect" class="text-xs rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-2 text-stone-700 font-medium focus:outline-none focus:ring-1 focus:ring-[#D96B43]">
+                            <option value="Bahasa Indonesia">🇮🇩 Bahasa Indonesia</option>
+                            <option value="English">🇬🇧 English</option>
+                        </select>
 
-      <!-- Panel Kiri: Input & Konfigurasi -->
-      <div class="lg:col-span-5 space-y-6">
-        <div class="bg-[#1C1C1A] border border-stone-800 rounded-2xl p-5 sm:p-6 shadow-xl">
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="text-base font-semibold text-stone-100 flex items-center gap-2">
-              <svg class="w-4 h-4 text-[#D97757]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></svg>
-              <span>1. Masukkan Prompt Singkat</span>
-            </h2>
-            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#D97757]/15 text-[#D97757] border border-[#D97757]/30 font-medium">
-              AI Architect
-            </span>
-          </div>
+                        <select id="toneSelect" class="text-xs rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-2 text-stone-700 font-medium focus:outline-none focus:ring-1 focus:ring-[#D96B43]">
+                            <option value="Strategis & Eksekutif">Gaya: Strategis & Eksekutif</option>
+                            <option value="Teknis & Mendalam">Gaya: Teknis & Mendalam</option>
+                            <option value="Kreatif & Persuasif">Gaya: Kreatif & Persuasif</option>
+                        </select>
 
-          <textarea
-            id="userInput"
-            rows="4"
-            placeholder="Contoh: Buatkan rencana peluncuran 90 hari untuk aplikasi AI produktivitas khusus founder startup..."
-            class="w-full bg-[#121211] border border-stone-700/80 focus:border-[#D97757] rounded-xl p-3.5 text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:ring-1 focus:ring-[#D97757] transition resize-none leading-relaxed"
-          ></textarea>
+                        <button id="generateBtn" onclick="handleGeneratePrompt()" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#D96B43] hover:bg-[#c55d37] text-white font-semibold text-xs sm:text-sm shadow-sm hover:shadow transition cursor-pointer">
+                            <span>✨ Bangun Master Prompt Sekarang</span>
+                        </button>
+                    </div>
+                </div>
 
-          <!-- Ide Cepat -->
-          <div class="mt-3">
-            <p class="text-xs text-stone-400 mb-2 flex items-center gap-1">
-              <svg class="w-3.5 h-3.5 text-[#D97757]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-              <span>Atau coba klik ide cepat:</span>
-            </p>
-            <div id="quickIdeasContainer" class="flex flex-wrap gap-1.5"></div>
-          </div>
+                <!-- Error Banner -->
+                <div id="errorBox" class="hidden mt-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 flex items-center gap-2.5">
+                    <i data-lucide="alert-circle" class="w-4 h-4 text-red-600 shrink-0"></i>
+                    <span id="errorText"></span>
+                </div>
+            </div>
+        </section>
 
-          <!-- Pengaturan Bahasa & Gaya -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5 pt-5 border-t border-stone-800/80">
+        <!-- Mode Switcher & Title -->
+        <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
             <div>
-              <label class="block text-xs text-stone-400 mb-1.5 font-medium">
-                Bahasa Output Prompt
-              </label>
-              <select
-                id="languageSelect"
-                class="w-full bg-[#121211] border border-stone-700/80 rounded-lg px-3 py-2 text-xs text-stone-200 focus:outline-none focus:border-[#D97757]"
-              >
-                <option value="Bahasa Indonesia">Bahasa Indonesia</option>
-                <option value="English (seperti gambar asli)">English (Sesuai Gambar)</option>
-              </select>
+                <h2 class="text-xl font-extrabold text-stone-900 tracking-tight">The Anatomy of a Claude Prompt</h2>
+                <p class="text-xs text-stone-500">Klik pada teks di setiap kartu di bawah untuk menyunting detail sesuai kebutuhan Anda</p>
             </div>
-
-            <div>
-              <label class="block text-xs text-stone-400 mb-1.5 font-medium">
-                Ketajaman / Tone
-              </label>
-              <select
-                id="toneSelect"
-                class="w-full bg-[#121211] border border-stone-700/80 rounded-lg px-3 py-2 text-xs text-stone-200 focus:outline-none focus:border-[#D97757]"
-              >
-                <option value="Tajam, Strategis & Eksekutif">Strategis & Eksekutif</option>
-                <option value="Teknis, Detail & Sistematis">Teknis & Sistematis</option>
-                <option value="Kreatif, Persuasif & Growth-Focused">Kreatif & Growth-Focused</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Pesan Error -->
-          <div id="errorBox" class="hidden mt-4 p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs leading-relaxed"></div>
-
-          <!-- Tombol Generate -->
-          <button
-            type="button"
-            id="generateBtn"
-            onclick="handleGeneratePrompt()"
-            class="w-full mt-5 py-3 px-4 rounded-xl font-semibold text-sm bg-gradient-to-r from-[#D97757] to-[#e0886b] hover:from-[#c86849] hover:to-[#D97757] text-white shadow-lg shadow-[#D97757]/20 flex items-center justify-center gap-2 transition disabled:opacity-50 cursor-pointer"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-            <span>Bangun Master Prompt Sekarang</span>
-          </button>
-        </div>
-
-        <!-- Panduan Singkat 6 Pilar -->
-        <div class="bg-[#1C1C1A] border border-stone-800 rounded-2xl p-5 shadow-xl">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-3 flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-[#D97757]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-            <span>Mengapa Struktur 6 Lapis Ini Kuat?</span>
-          </h3>
-          <div id="pillarsGuideContainer" class="space-y-2.5 text-xs text-stone-300"></div>
-        </div>
-      </div>
-
-      <!-- Panel Kanan: Visualisasi Poster Anatomi -->
-      <div class="lg:col-span-7 space-y-4">
-
-        <!-- Toolbar Navigasi Tampilan -->
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#1C1C1A] border border-stone-800 rounded-xl p-2">
-          <div class="flex flex-wrap items-center gap-1">
-            <button
-              type="button"
-              onclick="setViewMode('anatomy')"
-              id="tabAnatomy"
-              class="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition bg-stone-800 text-white shadow cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5 text-[#D97757]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-              <span>Tampilan Anatomi Poster</span>
-            </button>
-            <button
-              type="button"
-              onclick="setViewMode('raw')"
-              id="tabRaw"
-              class="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition text-stone-400 hover:text-stone-200 cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <span>Teks Utuh (Siap Copy)</span>
-            </button>
-            <button
-              type="button"
-              onclick="handleRunMasterPrompt()"
-              id="tabTest"
-              class="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition text-stone-400 hover:text-stone-200 cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              <span>Uji Hasil Prompt</span>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Anatomy of a Claude Prompt — AI Master Prompt Architect</title>
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Newsreader (Serif bergaya Claude) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
-
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'sans-serif'],
-            serif: ['Newsreader', 'Georgia', 'serif'],
-          }
-        }
-      }
-    }
-  </script>
-
-  <style>
-    body {
-      background-color: #141413;
-      color: #F0EFEA;
-    }
-    ::selection {
-      background-color: rgba(217, 119, 87, 0.3);
-      color: #D97757;
-    }
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #141413;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #2E2E2B;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #454540;
-    }
-  </style>
-</head>
-<body class="min-h-screen flex flex-col font-sans antialiased">
-
-  <!-- Header Bar -->
-  <header class="border-b border-stone-800/80 bg-[#181816]/90 backdrop-blur-md sticky top-0 z-30">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <!-- Claude-inspired Sparkburst SVG -->
-        <div class="w-10 h-10 rounded-xl bg-[#D97757]/15 border border-[#D97757]/40 flex items-center justify-center shrink-0 shadow-inner">
-          <svg class="w-6 h-6 text-[#D97757]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-            <line x1="12" y1="2" x2="12" y2="22" />
-            <line x1="2" y1="12" x2="22" y2="12" />
-            <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
-            <line x1="4.93" y1="19.07" x2="19.07" y2="4.93" />
-            <line x1="12" y1="2" x2="12" y2="22" transform="rotate(25 12 12)" />
-            <line x1="2" y1="12" x2="22" y2="12" transform="rotate(25 12 12)" />
-          </svg>
-        </div>
-        <div>
-          <h1 class="text-xl sm:text-2xl font-serif tracking-tight text-[#F5F4EF] flex items-center gap-2">
-            The Anatomy of a Claude Prompt
-          </h1>
-          <p class="text-xs text-stone-400">
-            Ubah ide singkat menjadi Master Prompt 6-lapis berstandar profesional
-          </p>
-        </div>
-      </div>
-
-      <!-- Tombol Aksi Kanan Atas -->
-      <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-        <button
-          type="button"
-          onclick="openApiModal()"
-          id="apiKeyBtn"
-          class="px-3 py-2 rounded-lg text-xs font-medium bg-stone-800/90 hover:bg-stone-700 text-stone-200 border border-stone-700 flex items-center gap-1.5 transition cursor-pointer"
-          title="Atur Gemini API Key untuk website publik"
-        >
-          <svg class="w-3.5 h-3.5 text-[#D97757]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
-          <span id="apiKeyStatusText">Atur API Key</span>
-        </button>
-
-        <button
-          type="button"
-          onclick="resetToDefault()"
-          class="px-3 py-2 rounded-lg text-xs font-medium bg-stone-800/80 hover:bg-stone-700/80 text-stone-300 border border-stone-700/60 flex items-center gap-1.5 transition cursor-pointer"
-          title="Kembalikan ke contoh gambar asli"
-        >
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-          <span>Contoh Asli</span>
-        </button>
-
-        <button
-          type="button"
-          onclick="copyFullPrompt('header')"
-          id="headerCopyBtn"
-          class="px-4 py-2 rounded-lg text-xs font-semibold bg-[#D97757] hover:bg-[#c56647] text-white shadow-lg shadow-[#D97757]/20 flex items-center gap-1.5 transition cursor-pointer"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-          <span>Salin Master Prompt</span>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1 w-full">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-
-      <!-- Panel Kiri: Input & Konfigurasi -->
-      <div class="lg:col-span-5 space-y-6">
-        <div class="bg-[#1C1C1A] border border-stone-800 rounded-2xl p-5 sm:p-6 shadow-xl">
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="text-base font-semibold text-stone-100 flex items-center gap-2">
-              <svg class="w-4 h-4 text-[#D97757]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/><path d="M5 6v4"/><path d="M19 14v4"/><path d="M10 2v2"/><path d="M7 8H3"/><path d="M21 16h-4"/><path d="M11 3H9"/></svg>
-              <span>1. Masukkan Prompt Singkat</span>
-            </h2>
-            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-[#D97757]/15 text-[#D97757] border border-[#D97757]/30 font-medium">
-              AI Architect
-            </span>
-          </div>
-
-          <textarea
-            id="userInput"
-            rows="4"
-            placeholder="Contoh: Buatkan rencana peluncuran 90 hari untuk aplikasi AI produktivitas khusus founder startup..."
-            class="w-full bg-[#121211] border border-stone-700/80 focus:border-[#D97757] rounded-xl p-3.5 text-sm text-stone-100 placeholder-stone-500 focus:outline-none focus:ring-1 focus:ring-[#D97757] transition resize-none leading-relaxed"
-          ></textarea>
-
-          <!-- Ide Cepat -->
-          <div class="mt-3">
-            <p class="text-xs text-stone-400 mb-2 flex items-center gap-1">
-              <svg class="w-3.5 h-3.5 text-[#D97757]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-              <span>Atau coba klik ide cepat:</span>
-            </p>
-            <div id="quickIdeasContainer" class="flex flex-wrap gap-1.5"></div>
-          </div>
-
-          <!-- Pengaturan Bahasa & Gaya -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-5 pt-5 border-t border-stone-800/80">
-            <div>
-              <label class="block text-xs text-stone-400 mb-1.5 font-medium">
-                Bahasa Output Prompt
-              </label>
-              <select
-                id="languageSelect"
-                class="w-full bg-[#121211] border border-stone-700/80 rounded-lg px-3 py-2 text-xs text-stone-200 focus:outline-none focus:border-[#D97757]"
-              >
-                <option value="Bahasa Indonesia">Bahasa Indonesia</option>
-                <option value="English (seperti gambar asli)">English (Sesuai Gambar)</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-xs text-stone-400 mb-1.5 font-medium">
-                Ketajaman / Tone
-              </label>
-              <select
-                id="toneSelect"
-                class="w-full bg-[#121211] border border-stone-700/80 rounded-lg px-3 py-2 text-xs text-stone-200 focus:outline-none focus:border-[#D97757]"
-              >
-                <option value="Tajam, Strategis & Eksekutif">Strategis & Eksekutif</option>
-                <option value="Teknis, Detail & Sistematis">Teknis & Sistematis</option>
-                <option value="Kreatif, Persuasif & Growth-Focused">Kreatif & Growth-Focused</option>
-              </select>
-            </div>
-          </div>
-
-          <!-- Pesan Error -->
-          <div id="errorBox" class="hidden mt-4 p-3 rounded-lg bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs leading-relaxed"></div>
-
-          <!-- Tombol Generate -->
-          <button
-            type="button"
-            id="generateBtn"
-            onclick="handleGeneratePrompt()"
-            class="w-full mt-5 py-3 px-4 rounded-xl font-semibold text-sm bg-gradient-to-r from-[#D97757] to-[#e0886b] hover:from-[#c86849] hover:to-[#D97757] text-white shadow-lg shadow-[#D97757]/20 flex items-center justify-center gap-2 transition disabled:opacity-50 cursor-pointer"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-            <span>Bangun Master Prompt Sekarang</span>
-          </button>
-        </div>
-
-        <!-- Panduan Singkat 6 Pilar -->
-        <div class="bg-[#1C1C1A] border border-stone-800 rounded-2xl p-5 shadow-xl">
-          <h3 class="text-xs font-semibold uppercase tracking-wider text-stone-400 mb-3 flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 text-[#D97757]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-            <span>Mengapa Struktur 6 Lapis Ini Kuat?</span>
-          </h3>
-          <div id="pillarsGuideContainer" class="space-y-2.5 text-xs text-stone-300"></div>
-        </div>
-      </div>
-
-      <!-- Panel Kanan: Visualisasi Poster Anatomi -->
-      <div class="lg:col-span-7 space-y-4">
-
-        <!-- Toolbar Navigasi Tampilan -->
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-[#1C1C1A] border border-stone-800 rounded-xl p-2">
-          <div class="flex flex-wrap items-center gap-1">
-            <button
-              type="button"
-              onclick="setViewMode('anatomy')"
-              id="tabAnatomy"
-              class="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition bg-stone-800 text-white shadow cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5 text-[#D97757]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-              <span>Tampilan Anatomi Poster</span>
-            </button>
-            <button
-              type="button"
-              onclick="setViewMode('raw')"
-              id="tabRaw"
-              class="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition text-stone-400 hover:text-stone-200 cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-              <span>Teks Utuh (Siap Copy)</span>
-            </button>
-            <button
-              type="button"
-              onclick="handleRunMasterPrompt()"
-              id="tabTest"
-              class="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition text-stone-400 hover:text-stone-200 cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              <span>Uji Hasil Prompt</span>
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onclick="toggleEditMode()"
-            id="editModeBtn"
-            class="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border border-stone-700/70 text-stone-400 hover:text-stone-200 transition cursor-pointer"
-          >
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-            <span id="editModeText">Edit Tiap Bagian</span>
-          </button>
-        </div>
-
-        <!-- MODE 1: TAMPILAN POSTER ANATOMI -->
-        <div id="viewAnatomy" class="bg-[#1B1B19] border border-stone-800/90 rounded-2xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
-          <!-- Judul Poster -->
-          <div class="flex items-center gap-3 pb-6 mb-6 border-b border-stone-800/80">
-            <svg class="w-8 h-8 text-[#D97757] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-              <line x1="12" y1="2" x2="12" y2="22" />
-              <line x1="2" y1="12" x2="22" y2="12" />
-              <line x1="4.93" y1="4.93" x2="19.07" y2="19.07" />
-              <line x1="4.93" y1="19.07" x2="19.07" y2="4.93" />
-              <line x1="12" y1="2" x2="12" y2="22" transform="rotate(25 12 12)" />
-              <line x1="2" y1="12" x2="22" y2="12" transform="rotate(25 12 12)" />
-            </svg>
-            <h2 class="text-2xl sm:text-3xl font-serif tracking-tight text-[#F5F4EF]">
-              The Anatomy of a Claude prompt
-            </h2>
-          </div>
-
-          <!-- Daftar 6 Bagian Anatomi -->
-          <div id="anatomySectionsContainer" class="space-y-6"></div>
-
-          <!-- Footer Poster -->
-          <div class="mt-8 pt-5 border-t border-stone-800/80 flex flex-wrap items-center justify-between gap-3 text-xs text-stone-400">
-            <span>
-              Tips: Klik <b>Edit Tiap Bagian</b> di kanan atas untuk menyesuaikan kalimat secara manual.
-            </span>
-            <button
-              type="button"
-              onclick="copyFullPrompt('footer')"
-              id="footerCopyBtn"
-              class="text-[#D97757] hover:underline font-medium flex items-center gap-1 cursor-pointer"
-            >
-              <span>Salin seluruh gabungan prompt &rarr;</span>
-            </button>
-          </div>
-        </div>
-
-        <!-- MODE 2: TEKS UTUH SIAP PAKAI -->
-        <div id="viewRaw" class="hidden bg-[#1B1B19] border border-stone-800 rounded-2xl p-6 shadow-2xl space-y-4">
-          <div class="flex items-center justify-between gap-4">
-            <div>
-              <h3 class="text-sm font-semibold text-stone-200">
-                Master Prompt Gabungan (Siap Tempel ke Claude / ChatGPT / Gemini)
-              </h3>
-              <p class="text-xs text-stone-400">
-                Seluruh 6 elemen telah digabungkan menjadi satu prompt utuh tanpa label pengganggu.
-              </p>
-            </div>
-            <button
-              type="button"
-              onclick="copyFullPrompt('raw')"
-              id="rawCopyBtn"
-              class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-[#D97757] hover:bg-[#c56647] text-white flex items-center gap-1.5 transition shrink-0 cursor-pointer"
-            >
-              <span>Copy Prompt</span>
-            </button>
-          </div>
-
-          <pre id="rawPromptPre" class="w-full bg-[#121211] border border-stone-800 rounded-xl p-5 text-sm font-serif text-stone-200 whitespace-pre-wrap leading-relaxed overflow-x-auto"></pre>
-        </div>
-
-        <!-- MODE 3: SIMULASI / UJI HASIL PROMPT -->
-        <div id="viewTest" class="hidden bg-[#1B1B19] border border-stone-800 rounded-2xl p-6 shadow-2xl space-y-4">
-          <div class="flex items-center justify-between border-b border-stone-800 pb-4">
-            <div class="flex items-center gap-2">
-              <div>
-                <h3 class="text-sm font-semibold text-stone-200">
-                  Simulasi Respons AI terhadap Master Prompt Anda
-                </h3>
-                <p class="text-xs text-stone-400">
-                  Menguji bagaimana AI mengeksekusi struktur Role, Task, Context, Reasoning, Stop Conditions, dan Output di atas.
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onclick="handleRunMasterPrompt()"
-              class="px-3 py-1.5 rounded-lg text-xs font-medium bg-stone-800 hover:bg-stone-700 text-stone-200 border border-stone-700 transition cursor-pointer"
-            >
-              Jalankan Ulang
-            </button>
-          </div>
-
-          <div id="testLoadingBox" class="hidden py-16 flex flex-col items-center justify-center gap-3 text-stone-400">
-            <div class="w-7 h-7 border-2 border-[#D97757] border-t-transparent rounded-full animate-spin"></div>
-            <p class="text-xs">AI sedang mengeksekusi Master Prompt Anda...</p>
-          </div>
-
-          <div id="testResultBox" class="bg-[#121211] border border-stone-800 rounded-xl p-5 text-sm text-stone-200 whitespace-pre-wrap leading-relaxed max-h-[540px] overflow-y-auto"></div>
-        </div>
-
-      </div>
-    </div>
-  </main>
-
-  <!-- Modal Pengaturan API Key -->
-  <div id="apiModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#1C1C1A] border border-stone-700 rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-base font-semibold text-stone-100 flex items-center gap-2">
-          <span>🔑 Pengaturan Gemini API Key</span>
-        </h3>
-        <button type="button" onclick="closeApiModal()" class="text-stone-400 hover:text-stone-200 text-lg font-bold px-2 cursor-pointer">
-          &times;
-        </button>
-      </div>
-
-      <p class="text-xs text-stone-300 leading-relaxed">
-        Agar website ini bisa menjalankan AI saat dibuka melalui link publik (seperti <b>GitHub Pages</b>), masukkan <b>Google Gemini API Key</b> gratis Anda. Kunci ini hanya disimpan secara aman di browser perangkat Anda (<i>LocalStorage</i>).
-      </p>
-
-      <div class="bg-[#121211] border border-stone-800 rounded-xl p-3 text-xs text-stone-400 space-y-1">
-        <div class="font-medium text-stone-200">Cara mendapat API Key Gratis (30 detik):</div>
-        <ol class="list-decimal list-inside space-y-1">
-          <li>Buka <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-[#D97757] underline">Google AI Studio (aistudio.google.com)</a></li>
-          <li>Login dengan akun Google Anda, lalu klik <b>"Create API Key"</b>.</li>
-          <li>Salin kuncinya dan tempel di kolom bawah ini.</li>
-        </ol>
-      </div>
-
-      <div>
-        <label class="block text-xs text-stone-400 mb-1.5">Gemini API Key Anda:</label>
-        <input
-          type="password"
-          id="apiKeyInput"
-          placeholder="AIzaSy..."
-          class="w-full bg-[#121211] border border-stone-700 rounded-xl px-3.5 py-2.5 text-sm text-stone-100 focus:outline-none focus:border-[#D97757]"
-        />
-      </div>
-
-      <div class="flex items-center justify-end gap-2 pt-2">
-        <button
-          type="button"
-          onclick="clearSavedApiKey()"
-          class="px-3 py-2 rounded-lg text-xs text-rose-400 hover:bg-rose-500/10 transition cursor-pointer"
-        >
-          Hapus Key
-        </button>
-        <button
-          type="button"
-          onclick="saveApiKey()"
-          class="px-4 py-2 rounded-lg text-xs font-semibold bg-[#D97757] hover:bg-[#c56647] text-white transition cursor-pointer"
-        >
-          Simpan & Gunakan
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Script Logika Aplikasi -->
-  <script>
-    const apiKey = "";
-
-    const COPY_SVG = `<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`;
-    const CHECK_SVG = `<svg class="w-3.5 h-3.5 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
-
-    const INITIAL_ANATOMY = {
-      role: "Act as a senior go-to-market strategist with deep expertise launching early-stage SaaS tools. Prioritize traction speed over brand perfection.",
-      task: "Build a 90-day launch plan for a new AI productivity tool for founders. Validate the core messaging, end with a launch-ready brief.",
-      context: "Here's what I know:\n- Product: AI task manager for founders (25-40).\n- Team: 2-person (Founder + Growth marketer).\n- Resources: Lean budget, 15-20 beta users.\n- Key Risks: Adoption, Retention, Positioning.",
-      reasoning: "The goal is a crisp, launch-ready strategy. By locking in ICP clarity upfront and asking you to defend each step, the output will be truly actionable and founder-grade.",
-      stopConditions: "Only stop when:\n- A 12-week roadmap with 3-4 actions/week.\n- Every action links to the risk it addresses.\n- Plan ends with a final Launch Decision Gate.",
-      outputFormat: "Present as a weekly sprint plan. For each action:\n- Action: The specific task to complete.\n- Owner: Founder, Growth lead, or Designer.\n- Risk: Adoption, Retention, or Positioning.\n- Rationale + Output: reasoning, deliverable."
-    };
-
-    const QUICK_IDEAS = [
-      "Buatkan skenario dan strategi pembukaan kedai teh artisan baru agar ramai pembeli",
-      "Buat strategi konten Instagram 30 hari untuk brand kopi lokal baru dengan budget minim",
-      "Tulis cold email B2B untuk menawarkan jasa desain web ke klinik kesehatan gigi",
-      "Buat kurikulum belajar Full-Stack Web Developer dalam 12 minggu untuk pemula"
-    ];
-
-    const SECTIONS_META = [
-      {
-        key: 'role',
-        label: 'Role',
-        desc: 'Persona, keahlian spesifik, dan prioritas cara berpikir AI.',
-        borderColor: 'border-blue-500',
-        textColor: 'text-blue-400'
-      },
-      {
-        key: 'task',
-        label: 'Task',
-        desc: 'Tugas utama yang spesifik beserta target hasil akhirnya.',
-        borderColor: 'border-amber-500',
-        textColor: 'text-amber-400'
-      },
-      {
-        key: 'context',
-        label: 'Context',
-        desc: 'Fakta latar belakang ("Here\'s what I know"), batasan, & risiko.',
-        borderColor: 'border-emerald-500',
-        textColor: 'text-emerald-400'
-      },
-      {
-        key: 'reasoning',
-        label: 'Reasoning',
-        desc: 'Tujuan strategis dan alasan logis mengapa pendekatan ini diambil.',
-        borderColor: 'border-orange-500',
-        textColor: 'text-orange-400'
-      },
-      {
-        key: 'stopConditions',
-        label: 'Stop Conditions',
-        desc: 'Kriteria selesai ("Only stop when:") dan tolok ukur kelengkapan.',
-        borderColor: 'border-rose-500',
-        textColor: 'text-rose-400'
-      },
-      {
-        key: 'outputFormat',
-        label: 'Output',
-        desc: 'Struktur penyajian, poin-poin wajib, atau format tabel/sprint.',
-        borderColor: 'border-purple-500',
-        textColor: 'text-purple-400'
-      }
-    ];
-
-    let currentAnatomy = { ...INITIAL_ANATOMY };
-    let currentViewMode = 'anatomy';
-    let isEditMode = false;
-
-    function getActiveApiKey() {
-      try {
-        const saved = localStorage.getItem('CLAUDE_ARCHITECT_GEMINI_KEY');
-        return (saved && saved.trim() !== '') ? saved.trim() : apiKey;
-      } catch (e) {
-        return apiKey;
-      }
-    }
-
-    function updateApiKeyBadge() {
-      try {
-        const saved = localStorage.getItem('CLAUDE_ARCHITECT_GEMINI_KEY');
-        const statusText = document.getElementById('apiKeyStatusText');
-        if (saved && saved.trim() !== '') {
-          statusText.textContent = 'API Key Aktif ✓';
-        } else {
-          statusText.textContent = 'Atur API Key';
-        }
-      } catch (e) {}
-    }
-
-    function openApiModal() {
-      try {
-        const saved = localStorage.getItem('CLAUDE_ARCHITECT_GEMINI_KEY') || '';
-        document.getElementById('apiKeyInput').value = saved;
-      } catch (e) {}
-      document.getElementById('apiModal').classList.remove('hidden');
-    }
-
-    function closeApiModal() {
-      document.getElementById('apiModal').classList.add('hidden');
-    }
-
-    function saveApiKey() {
-      const val = document.getElementById('apiKeyInput').value.trim();
-      if (val) {
-        try {
-          localStorage.setItem('CLAUDE_ARCHITECT_GEMINI_KEY', val);
-        } catch (e) {}
-      }
-      updateApiKeyBadge();
-      closeApiModal();
-      hideError();
-    }
-
-    function clearSavedApiKey() {
-      try {
-        localStorage.removeItem('CLAUDE_ARCHITECT_GEMINI_KEY');
-      } catch (e) {}
-      document.getElementById('apiKeyInput').value = '';
-      updateApiKeyBadge();
-      closeApiModal();
-    }
-
-    function initStaticElements() {
-      const quickContainer = document.getElementById('quickIdeasContainer');
-      quickContainer.innerHTML = QUICK_IDEAS.map((idea, idx) => `
-        <button
-          type="button"
-          onclick="useQuickIdea(${idx})"
-          class="text-left text-[11px] bg-stone-800/70 hover:bg-stone-700/80 text-stone-300 border border-stone-700/60 rounded-lg px-2.5 py-1.5 transition line-clamp-1 cursor-pointer"
-        >
-          ${idea}
-        </button>
-      `).join('');
-
-      const pillarsContainer = document.getElementById('pillarsGuideContainer');
-      pillarsContainer.innerHTML = SECTIONS_META.map(sec => `
-        <div class="flex items-start gap-2.5">
-          <span class="font-semibold w-28 shrink-0 ${sec.textColor}">${sec.label}</span>
-          <span class="text-stone-400 leading-relaxed">${sec.desc}</span>
-        </div>
-      `).join('');
-    }
-
-    function useQuickIdea(idx) {
-      const idea = QUICK_IDEAS[idx];
-      document.getElementById('userInput').value = idea;
-      handleGeneratePrompt(idea);
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function renderAnatomy() {
-      const container = document.getElementById('anatomySectionsContainer');
-      container.innerHTML = SECTIONS_META.map(sec => {
-        const content = currentAnatomy[sec.key] || '';
-        const rows = Math.max(3, content.split('\n').length);
-
-        const leftContent = isEditMode
-          ? `<textarea
-               oninput="updateSection('${sec.key}', this.value)"
-               rows="${rows}"
-               class="w-full bg-[#121211] border border-stone-700 rounded-lg p-2.5 text-sm font-serif text-stone-100 focus:outline-none focus:border-[#D97757]"
-             >${escapeHtml(content)}</textarea>`
-          : `<div class="font-serif text-[15px] sm:text-base text-[#E6E5DF] whitespace-pre-line leading-relaxed tracking-wide">${escapeHtml(content)}</div>`;
-
-        return `
-          <div class="group grid grid-cols-1 sm:grid-cols-12 gap-3 sm:gap-6 items-stretch">
-            <div class="sm:col-span-9 pl-4 border-l-2 border-stone-500/70 group-hover:border-stone-300 transition flex flex-col justify-center">
-              ${leftContent}
-            </div>
-            <div class="sm:col-span-3 flex items-center justify-between sm:justify-start pl-4 sm:pl-0">
-              <div class="border-l-2 ${sec.borderColor} pl-3 py-1 flex items-center justify-between w-full">
-                <span class="font-serif font-semibold text-sm sm:text-base tracking-wide ${sec.textColor}">
-                  ${sec.label}
-                </span>
-                <button
-                  type="button"
-                  onclick="copySection('${sec.key}')"
-                  id="copyBtn-${sec.key}"
-                  class="opacity-70 group-hover:opacity-100 p-1.5 rounded-lg hover:bg-stone-800 text-stone-400 hover:text-stone-200 transition cursor-pointer"
-                  title="Salin bagian ${sec.label}"
-                >
-                  ${COPY_SVG}
+            <div class="inline-flex rounded-xl bg-stone-200/80 p-1">
+                <button id="tabAnatomyBtn" onclick="setViewMode('anatomy')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-stone-900 shadow-sm">
+                    1. Bedah 6 Anatomi
                 </button>
-              </div>
+                <button id="tabTestBtn" onclick="setViewMode('test')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-stone-600 hover:text-stone-900">
+                    2. Hasil Simulasi AI
+                </button>
             </div>
-          </div>
-        `;
-      }).join('');
+        </div>
 
-      document.getElementById('rawPromptPre').textContent = getFullMasterPrompt();
-    }
+        <!-- VIEW 1: ANATOMY & MASTER PROMPT -->
+        <div id="anatomyView" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div id="anatomyCardsContainer" class="lg:col-span-7 space-y-3.5"></div>
 
-    function updateSection(key, val) {
-      currentAnatomy[key] = val;
-      document.getElementById('rawPromptPre').textContent = getFullMasterPrompt();
-    }
+            <!-- Right Column: Compiled Master Prompt -->
+            <div class="lg:col-span-5 lg:sticky lg:top-24">
+                <div class="bg-stone-900 text-stone-100 rounded-2xl shadow-xl border border-stone-800 overflow-hidden">
+                    <div class="px-5 py-4 bg-stone-950/60 border-b border-stone-800 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#D96B43]"></span>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-stone-300">Master Prompt Siap Pakai</h3>
+                        </div>
+                        <button id="copyAllBtn" onclick="copyMasterPrompt()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#D96B43] hover:bg-[#c55d37] text-white text-xs font-semibold transition cursor-pointer">
+                            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                            <span>Salin Semua</span>
+                        </button>
+                    </div>
 
-    function toggleEditMode() {
-      isEditMode = !isEditMode;
-      const btn = document.getElementById('editModeBtn');
-      const txt = document.getElementById('editModeText');
-      if (isEditMode) {
-        btn.className = "px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border bg-[#D97757]/20 border-[#D97757] text-[#D97757] transition cursor-pointer";
-        txt.textContent = "Selesai Edit";
-      } else {
-        btn.className = "px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border border-stone-700/70 text-stone-400 hover:text-stone-200 transition cursor-pointer";
-        txt.textContent = "Edit Tiap Bagian";
-      }
-      renderAnatomy();
-    }
+                    <div class="p-5">
+                        <div id="compiledPromptPreview" class="bg-stone-950/90 rounded-xl p-4 border border-stone-800/90 font-mono-code text-xs leading-relaxed text-stone-200 max-h-[460px] overflow-y-auto whitespace-pre-wrap select-all"></div>
 
-    function setViewMode(mode) {
-      currentViewMode = mode;
-      document.getElementById('viewAnatomy').classList.toggle('hidden', mode !== 'anatomy');
-      document.getElementById('viewRaw').classList.toggle('hidden', mode !== 'raw');
-      document.getElementById('viewTest').classList.toggle('hidden', mode !== 'test');
-      document.getElementById('editModeBtn').classList.toggle('hidden', mode !== 'anatomy');
+                        <div class="mt-4 pt-4 border-t border-stone-800/80 flex flex-col sm:flex-row items-center justify-between gap-3">
+                            <div class="text-[11px] text-stone-400">
+                                💡 Uji bagaimana AI menjawab Master Prompt ini secara langsung.
+                            </div>
+                            <button onclick="handleRunMasterPrompt()" class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-amber-300 text-xs font-semibold border border-stone-700 transition cursor-pointer shrink-0">
+                                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                                <span>Simulasi Uji Prompt</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-      const tabs = {
-        anatomy: document.getElementById('tabAnatomy'),
-        raw: document.getElementById('tabRaw'),
-        test: document.getElementById('tabTest')
-      };
+        <!-- VIEW 2: TEST RESULT SIMULATION -->
+        <div id="testView" class="hidden bg-white rounded-2xl border border-stone-200 shadow-sm p-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-4 mb-6 border-b border-stone-200">
+                <div>
+                    <h3 class="text-base font-bold text-stone-900">Hasil Eksekusi Master Prompt</h3>
+                    <p class="text-xs text-stone-500">Output yang dihasilkan AI dari Master Prompt 6-Lapis Anda</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="setViewMode('anatomy')" class="px-3 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold text-stone-700 hover:bg-stone-100 transition">
+                        ← Kembali ke Anatomi
+                    </button>
+                    <button onclick="handleRunMasterPrompt()" class="px-3.5 py-1.5 rounded-lg bg-[#D96B43] text-white text-xs font-semibold hover:bg-[#c55d37] transition">
+                        Jalankan Simulasi Sekarang
+                    </button>
+                </div>
+            </div>
 
-      Object.keys(tabs).forEach(k => {
-        if (k === mode) {
-          tabs[k].className = "px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition bg-stone-800 text-white shadow cursor-pointer";
-        } else {
-          tabs[k].className = "px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition text-stone-400 hover:text-stone-200 cursor-pointer";
-        }
-      });
-    }
+            <div id="testLoadingBox" class="hidden py-16 text-center">
+                <div class="w-8 h-8 border-3 border-[#D96B43] border-t-transparent rounded-full animate-spin mx-auto mb-3"></div>
+                <p class="text-sm font-semibold text-stone-700">Sedang mengeksekusi Master Prompt Anda melalui Server Proxy...</p>
+            </div>
 
-    function getFullMasterPrompt() {
-      return [
-        currentAnatomy.role,
-        currentAnatomy.task,
-        currentAnatomy.context,
-        currentAnatomy.reasoning,
-        currentAnatomy.stopConditions,
-        currentAnatomy.outputFormat
-      ].join("\n\n");
-    }
+            <div id="testResultBox" class="bg-[#FAF8F5] rounded-xl p-5 border border-stone-200 text-sm text-stone-800 leading-relaxed whitespace-pre-wrap font-mono-code">Klik tombol "Jalankan Simulasi Sekarang" untuk menguji Master Prompt Anda.</div>
+        </div>
+    </main>
 
-    function resetToDefault() {
-      currentAnatomy = { ...INITIAL_ANATOMY };
-      document.getElementById('userInput').value = "";
-      hideError();
-      setViewMode('anatomy');
-      renderAnatomy();
-    }
+    <script>
+        // Endpoint mengarah ke Serverless Proxy kita sendiri (Zero API Key di browser!)
+        // Jika tetap membuka dari GitHub Pages, ganti "/api/gemini" dengan "https://nama-project-anda.vercel.app/api/gemini"
+        const PROXY_ENDPOINT = "/api/gemini";
 
-    function showError(msg) {
-      const box = document.getElementById('errorBox');
-      box.textContent = msg;
-      box.classList.remove('hidden');
-    }
+        const PRESET_IDEAS = [
+            "Buatkan rencana prioritas strategis Q2 untuk aplikasi mobile B2C yang memiliki 3 fitur tertunda tetapi waktu engineering terbatas.",
+            "Tulis landing page copywriting dengan konversi tinggi untuk produk SaaS manajemen proyek bagi agensi kreatif kecil.",
+            "Audit dan refactor arsitektur kode frontend React yang lambat agar waktu muat turun di bawah 2 detik tanpa merusak fitur yang ada.",
+            "Lakukan analisis kompetitor mendalam untuk brand kopi lokal baru yang ingin bersaing dengan jaringan kedai kopi nasional."
+        ];
 
-    function hideError() {
-      const box = document.getElementById('errorBox');
-      box.classList.add('hidden');
-    }
+        const ANATOMY_META = [
+            { key: "role", label: "Role", subtitle: "Tetapkan keahlian, senioritas, dan cara berpikir AI", badgeBg: "bg-stone-200/90 text-stone-800", borderColor: "border-stone-300", cardBg: "bg-stone-100/80", tip: "Mulai dengan 'Act as a...' atau 'Bertindaklah sebagai...' diikuti spesialisasi dan prinsip kerja utama." },
+            { key: "task", label: "Task", subtitle: "Apa yang harus diselesaikan dan hasil akhirnya", badgeBg: "bg-amber-200/80 text-amber-950", borderColor: "border-amber-300", cardBg: "bg-amber-50/70", tip: "Spesifikasikan deliverable utama, ruang lingkup waktu, serta batasan eksekusi." },
+            { key: "context", label: "Context", subtitle: "Fakta lapangan, sumber daya, batasan, dan risiko", badgeBg: "bg-orange-200/80 text-orange-950", borderColor: "border-orange-300", cardBg: "bg-orange-50/60", tip: "Sertakan detail produk, kondisi tim, kapasitas teknis, dan risiko terbesar jika salah langkah." },
+            { key: "reasoning", label: "Reasoning", subtitle: "Mengapa tugas ini penting & cara mengambil keputusan", badgeBg: "bg-sky-200/80 text-sky-950", borderColor: "border-sky-300", cardBg: "bg-sky-50/60", tip: "Beri tahu tujuan strategis di balik tugas agar AI selaras dengan prioritas bisnis Anda." },
+            { key: "stopConditions", label: "Stop Conditions", subtitle: "Standar kualitas mutlak sebelum tugas dianggap selesai", badgeBg: "bg-rose-200/80 text-rose-950", borderColor: "border-rose-300", cardBg: "bg-rose-50/60", tip: "Gunakan 'Only stop when:' atau 'Hanya berhenti ketika:' diikuti kriteria kelengkapan." },
+            { key: "outputFormat", label: "Output Format", subtitle: "Struktur penyajian hasil akhir secara presisi", badgeBg: "bg-emerald-200/80 text-emerald-950", borderColor: "border-emerald-300", cardBg: "bg-emerald-50/60", tip: "Tentukan apakah harus berupa tabel, daftar berurut, dokumen, atau langkah aksi." }
+        ];
 
-    async function fetchWithRetry(url, options, retries = 3) {
-      let delay = 1000;
-      for (let i = 0; i < retries; i++) {
-        try {
-          const res = await fetch(url, options);
-          if (!res.ok) throw new Error(`HTTP error: ${res.status}`);
-          return await res.json();
-        } catch (err) {
-          if (i === retries - 1) throw err;
-          await new Promise(r => setTimeout(r, delay));
-          delay *= 2;
-        }
-      }
-    }
+        let currentAnatomy = {
+            role: "Act as a Senior Product Strategist specializing in B2C mobile apps. Prioritize user impact over feature complexity.",
+            task: "Create a prioritized Q2 roadmap from our current backlog, with a clear cut line showing what ships and what waits for Q3.",
+            context: "Here's what I know:\n- Product is a habit-tracking app with 50k MAU.\n- Team has 3 features backlogged.\n- Engineering capacity is 6 weeks.\n- Main risk: churn from onboarding drop-off.",
+            reasoning: "The goal is to align stakeholders around a realistic plan. Explaining why items are cut matters as much as what makes the list.",
+            stopConditions: "Only stop when:\n- Every item is ranked with an effort estimate.\n- Each cut item has a clear one-line rationale.\n- Dependencies and risks are flagged per item.",
+            outputFormat: "Present as a roadmap table:\n- Ranked feature list with effort scores.\n- Cut line with deferred items below.\n- Stakeholder summary (3 bullets max).\n- Recommended next steps."
+        };
 
-    async function handleGeneratePrompt(customIdea) {
-      const inputEl = document.getElementById('userInput');
-      const ideaToProcess = customIdea !== undefined ? customIdea : inputEl.value;
-
-      if (!ideaToProcess.trim()) {
-        showError("Silakan masukkan ide atau prompt singkat terlebih dahulu.");
-        return;
-      }
-
-      const activeKey = getActiveApiKey();
-      if (!activeKey) {
-        showError("Silakan klik tombol 'Atur API Key' di pojok kanan atas terlebih dahulu untuk memasukkan Gemini API Key gratis Anda.");
-        openApiModal();
-        return;
-      }
-
-      const language = document.getElementById('languageSelect').value;
-      const tone = document.getElementById('toneSelect').value;
-      const btn = document.getElementById('generateBtn');
-
-      hideError();
-      btn.disabled = true;
-      btn.innerHTML = `<div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div><span>Menganalisis & Merakit Struktur Prompt...</span>`;
-
-      const systemPrompt = `Anda adalah Master Prompt Engineer spesialis "The Anatomy of a Claude Prompt".
-Tugas Anda adalah menganalisis permintaan singkat pengguna, mengekstrapolasi detail yang relevan secara cerdas, dan menyusunnya menjadi Master Prompt 6-bagian yang sangat tajam, konkret, dan siap pakai.
-
-Ikuti pedoman anatomi berikut dengan ketat:
-1. Role: Mulai dengan "Act as a..." (atau "Bertindaklah sebagai..." jika Bahasa Indonesia). Tentukan level senioritas, spesialisasi mendalam, dan 1 kalimat prinsip prioritas kerja (misal: "Prioritize X over Y" / "Prioritaskan X di atas Y").
-2. Task: Instruksi tugas utama yang spesifik, berorientasi hasil, dengan target waktu/cakupan jelas dan deliverable akhir.
-3. Context: Awali dengan "Here's what I know:" (atau "Berikut konteks yang diketahui:") diikuti 4 poin bullet (- ) berisi detail produk/topik, tim/pelaku, sumber daya/batasan, dan risiko utama (Key Risks). Jika pengguna tidak menyebutkan detailnya, buat asumsi realistis yang sangat relevan agar prompt langsung tajam.
-4. Reasoning: Jelaskan mengapa strategi/pendekatan ini penting ("The goal is..." / "Tujuannya adalah...") dan bagaimana mengunci kejelasan di awal membuat hasil akhirnya benar-benar actionable.
-5. StopConditions: Awali dengan "Only stop when:" (atau "Hanya berhenti ketika:") diikuti 3 poin bullet (- ) berisi syarat kualitas dan kelengkapan mutlak yang harus dipenuhi AI sebelum mengakhiri jawaban.
-6. OutputFormat: Instruksikan format penyajian secara spesifik ("Present as..." / "Sajikan sebagai...") diikuti 4 poin bullet (- ) komponen wajib di setiap bagiannya.
-
-Gunakan bahasa: ${language}.
-Gaya bahasa: ${tone}.`;
-
-      const payload = {
-        contents: [{ parts: [{ text: `Ubah ide singkat ini menjadi Master Prompt sesuai struktur 6 bagian: "${ideaToProcess}"` }] }],
-        systemInstruction: { parts: [{ text: systemPrompt }] },
-        generationConfig: {
-          responseMimeType: "application/json",
-          responseSchema: {
-            type: "OBJECT",
-            properties: {
-              role: { type: "STRING" },
-              task: { type: "STRING" },
-              context: { type: "STRING" },
-              reasoning: { type: "STRING" },
-              stopConditions: { type: "STRING" },
-              outputFormat: { type: "STRING" }
-            },
-            required: ["role", "task", "context", "reasoning", "stopConditions", "outputFormat"]
-          }
-        }
-      };
-
-      try {
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${activeKey}`;
-        const result = await fetchWithRetry(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
+        document.addEventListener("DOMContentLoaded", () => {
+            renderAnatomy();
+            lucide.createIcons();
         });
 
-        const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (rawJson) {
-          currentAnatomy = JSON.parse(rawJson);
-          setViewMode('anatomy');
-          renderAnatomy();
-        } else {
-          throw new Error("Respons kosong");
+        function renderAnatomy() {
+            const container = document.getElementById("anatomyCardsContainer");
+            container.innerHTML = "";
+
+            ANATOMY_META.forEach((item) => {
+                const value = currentAnatomy[item.key] || "";
+                const card = document.createElement("div");
+                card.className = `rounded-2xl border ${item.borderColor} ${item.cardBg} p-4 sm:p-5 transition shadow-sm`;
+                card.innerHTML = `
+                    <div class="flex flex-col sm:flex-row sm:items-start gap-3.5">
+                        <div class="sm:w-40 shrink-0">
+                            <span class="inline-block px-3 py-1 rounded-lg text-xs font-bold tracking-tight ${item.badgeBg}">
+                                ${item.label}
+                            </span>
+                            <p class="text-[11px] text-stone-500 mt-1.5 leading-snug">${item.subtitle}</p>
+                        </div>
+                        <div class="flex-1">
+                            <textarea
+                                data-key="${item.key}"
+                                rows="${Math.max(3, value.split('\n').length)}"
+                                oninput="updateSection('${item.key}', this.value)"
+                                class="w-full rounded-xl bg-white/90 border border-stone-200/90 px-3.5 py-2.5 text-xs sm:text-sm text-stone-800 font-medium leading-relaxed focus:outline-none focus:ring-2 focus:ring-[#D96B43] focus:bg-white transition"
+                            >${escapeHtml(value)}</textarea>
+                            <div class="mt-1.5 flex items-center justify-between text-[11px] text-stone-500">
+                                <span>💡 ${item.tip}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+
+            updateCompiledPreview();
+            lucide.createIcons();
         }
-      } catch (err) {
-        showError("Gagal menghubungi AI. Pastikan Gemini API Key yang Anda masukkan di tombol 'Atur API Key' sudah benar dan aktif.");
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<span>✨ Bangun Master Prompt Sekarang</span>`;
-      }
-    }
 
-    async function handleRunMasterPrompt() {
-      const activeKey = getActiveApiKey();
-      if (!activeKey) {
-        showError("Silakan klik tombol 'Atur API Key' di pojok kanan atas terlebih dahulu.");
-        openApiModal();
-        return;
-      }
+        function updateSection(key, newValue) {
+            currentAnatomy[key] = newValue;
+            updateCompiledPreview();
+        }
 
-      setViewMode('test');
-      const loadingBox = document.getElementById('testLoadingBox');
-      const resultBox = document.getElementById('testResultBox');
+        function getFullMasterPrompt() {
+            return ANATOMY_META.map(m => (currentAnatomy[m.key] || "").trim()).filter(Boolean).join("\n\n");
+        }
 
-      loadingBox.classList.remove('hidden');
-      resultBox.classList.add('hidden');
-      resultBox.textContent = '';
+        function updateCompiledPreview() {
+            const previewEl = document.getElementById("compiledPromptPreview");
+            previewEl.textContent = getFullMasterPrompt();
+        }
 
-      const payload = {
-        contents: [{ parts: [{ text: getFullMasterPrompt() }] }]
-      };
+        function usePreset(index) {
+            const input = document.getElementById("userInput");
+            input.value = PRESET_IDEAS[index];
+            handleGeneratePrompt(PRESET_IDEAS[index]);
+        }
 
-      try {
-        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${activeKey}`;
-        const result = await fetchWithRetry(apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
+        function showError(msg) {
+            const box = document.getElementById("errorBox");
+            const text = document.getElementById("errorText");
+            text.textContent = msg;
+            box.classList.remove("hidden");
+        }
 
-        const outputText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
-        resultBox.textContent = outputText || "Tidak ada hasil.";
-      } catch (err) {
-        resultBox.textContent = "Gagal menjalankan simulasi. Pastikan Gemini API Key Anda sudah diatur dengan benar di pojok kanan atas.";
-      } finally {
-        loadingBox.classList.add('hidden');
-        resultBox.classList.remove('hidden');
-      }
-    }
+        function hideError() {
+            document.getElementById("errorBox").classList.add("hidden");
+        }
 
-    function copyTextToClipboard(text) {
-      const textArea = document.createElement("textarea");
-      textArea.value = text;
-      document.body.appendChild(textArea);
-      textArea.select();
-      try {
-        document.execCommand("copy");
-      } catch (err) {
-        console.error("Gagal menyalin", err);
-      }
-      document.body.removeChild(textArea);
-    }
+        async function handleGeneratePrompt(customIdea) {
+            const inputEl = document.getElementById("userInput");
+            const ideaToProcess = customIdea !== undefined ? customIdea : inputEl.value;
 
-    function copySection(key) {
-      copyTextToClipboard(currentAnatomy[key] || '');
-      const btn = document.getElementById(`copyBtn-${key}`);
-      if (btn) {
-        btn.innerHTML = CHECK_SVG;
-        setTimeout(() => {
-          btn.innerHTML = COPY_SVG;
-        }, 1800);
-      }
-    }
+            if (!ideaToProcess.trim()) {
+                showError("Silakan masukkan ide atau prompt singkat terlebih dahulu di kotak input.");
+                return;
+            }
 
-    function copyFullPrompt(source) {
-      copyTextToClipboard(getFullMasterPrompt());
-      if (source === 'header') {
-        const btn = document.getElementById('headerCopyBtn');
-        btn.innerHTML = `<span>✓ Tersalin!</span>`;
-        setTimeout(() => {
-          btn.innerHTML = `<span>Salin Master Prompt</span>`;
-        }, 2000);
-      } else if (source === 'raw') {
-        const btn = document.getElementById('rawCopyBtn');
-        btn.innerHTML = `<span>✓ Tersalin!</span>`;
-        setTimeout(() => {
-          btn.innerHTML = `<span>Copy Prompt</span>`;
-        }, 2000);
-      } else if (source === 'footer') {
-        const btn = document.getElementById('footerCopyBtn');
-        btn.innerHTML = `<span>✓ Berhasil disalin!</span>`;
-        setTimeout(() => {
-          btn.innerHTML = `<span>Salin seluruh gabungan prompt &rarr;</span>`;
-        }, 2000);
-      }
-    }
+            const language = document.getElementById("languageSelect").value;
+            const tone = document.getElementById("toneSelect").value;
+            const btn = document.getElementById("generateBtn");
 
-    // Langsung jalankan inisialisasi saat halaman siap
-    document.addEventListener('DOMContentLoaded', function() {
-      initStaticElements();
-      updateApiKeyBadge();
-      renderAnatomy();
-    });
-  </script>
+            hideError();
+            btn.disabled = true;
+            btn.innerHTML = `<div class="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div><span>Menganalisis & Merakit Struktur Prompt...</span>`;
+
+            try {
+                const response = await fetch(PROXY_ENDPOINT, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        action: "generate",
+                        idea: ideaToProcess.trim(),
+                        language,
+                        tone
+                    })
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || `Gagal memanggil server (Status ${response.status})`);
+                }
+
+                if (data.result) {
+                    currentAnatomy = {
+                        role: data.result.role || "",
+                        task: data.result.task || "",
+                        context: data.result.context || "",
+                        reasoning: data.result.reasoning || "",
+                        stopConditions: data.result.stopConditions || "",
+                        outputFormat: data.result.outputFormat || ""
+                    };
+                    setViewMode("anatomy");
+                    renderAnatomy();
+                }
+            } catch (err) {
+                console.error(err);
+                showError(err.message || "Gagal memproses permintaan ke server proxy.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = `<span>✨ Bangun Master Prompt Sekarang</span>`;
+            }
+        }
+
+        async function handleRunMasterPrompt() {
+            setViewMode("test");
+            const loadingBox = document.getElementById("testLoadingBox");
+            const resultBox = document.getElementById("testResultBox");
+
+            loadingBox.classList.remove("hidden");
+            resultBox.classList.add("hidden");
+
+            try {
+                const response = await fetch(PROXY_ENDPOINT, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        action: "simulate",
+                        fullPrompt: getFullMasterPrompt()
+                    })
+                });
+
+                const data = await response.json();
+                if (!response.ok) {
+                    throw new Error(data.error || "Gagal menjalankan simulasi");
+                }
+
+                resultBox.textContent = data.result || "Tidak ada output.";
+            } catch (err) {
+                resultBox.textContent = "Error: " + (err.message || "Gagal menjalankan simulasi.");
+            } finally {
+                loadingBox.classList.add("hidden");
+                resultBox.classList.remove("hidden");
+            }
+        }
+
+        function setViewMode(mode) {
+            const anatomyView = document.getElementById("anatomyView");
+            const testView = document.getElementById("testView");
+            const tabAnatomyBtn = document.getElementById("tabAnatomyBtn");
+            const tabTestBtn = document.getElementById("tabTestBtn");
+
+            if (mode === "anatomy") {
+                anatomyView.classList.remove("hidden");
+                testView.classList.add("hidden");
+                tabAnatomyBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-stone-900 shadow-sm";
+                tabTestBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-stone-600 hover:text-stone-900";
+            } else {
+                anatomyView.classList.add("hidden");
+                testView.classList.remove("hidden");
+                tabTestBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-stone-900 shadow-sm";
+                tabAnatomyBtn.className = "px-3.5 py-1.5 rounded-lg text-xs font-semibold transition text-stone-600 hover:text-stone-900";
+            }
+        }
+
+        function copyMasterPrompt() {
+            const text = getFullMasterPrompt();
+            navigator.clipboard.writeText(text);
+            const btn = document.getElementById("copyAllBtn");
+            btn.innerHTML = `<span>✓ Tersalin!</span>`;
+            setTimeout(() => {
+                btn.innerHTML = `<i data-lucide="copy" class="w-3.5 h-3.5"></i><span>Salin Semua</span>`;
+                lucide.createIcons();
+            }, 2000);
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+    </script>
 </body>
 </html>
